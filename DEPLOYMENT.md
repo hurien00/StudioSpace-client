@@ -15,8 +15,11 @@ frontend's Better Auth JWKS endpoint.
 
 ## 1. Backend (Express API) → Vercel
 
-The backend already contains the Vercel entry point (`api/index.js`) and
-`vercel.json`, so it can be imported as its own Vercel project.
+The backend already contains its Vercel entry point (`index.js`), the
+`api/index.js` function, and a `vercel.json` with `"framework": "node"`, so it
+can be imported as its own Vercel project. The same Express routes are exposed
+at both `/studios` (used by the deployed client) and `/api/studios` for
+compatibility.
 
 1. Create/import a Vercel project from `C:\ph\stdio_space server`.
 2. Add the environment variables:
