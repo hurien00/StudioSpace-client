@@ -10,8 +10,7 @@ interface ThemeToggleProps {
 }
 
 export default function ThemeToggle({ className = "" }: ThemeToggleProps) {
-  const { resolvedTheme, toggleTheme, mounted } = useTheme();
-  const isDark = mounted && resolvedTheme === "dark";
+  const { toggleTheme } = useTheme();
 
   return (
     <Button
@@ -20,8 +19,8 @@ export default function ThemeToggle({ className = "" }: ThemeToggleProps) {
       size="icon"
       onClick={toggleTheme}
       className={`rounded-full w-9 h-9 ${className}`}
-      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-label="Toggle color theme"
+      title="Toggle color theme"
     >
       {/* Icon is chosen with CSS so it matches the pre-hydration theme too. */}
       <Sun className="hidden dark:block w-4 h-4 text-yellow-400" />

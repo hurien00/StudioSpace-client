@@ -53,7 +53,7 @@ function ExploreStudiosContent() {
   );
 
   useEffect(() => {
-    fetch(`${API_BASE_URL}/api/studios`)
+    fetch(`${API_BASE_URL}/studios`)
       .then((res) => res.json())
       .then((data) => {
         setStudios(data);

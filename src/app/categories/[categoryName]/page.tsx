@@ -37,7 +37,7 @@ export default function CategoryStudiosPage({ params }: PageProps) {
   useEffect(() => {
     if (!categoryName) return;
 
-    fetch(`${API_BASE_URL}/api/studios`, {
+    fetch(`${API_BASE_URL}/studios`, {
       cache: "no-store",
     })
       .then((res) => {

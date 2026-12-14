@@ -41,45 +41,11 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean
-  /**
-   * Base UI-style render prop. When provided, that element is rendered
-   * instead of a native <button>, with this component's props merged in.
-   */
-  render?: React.ReactElement
-  /**
-   * Accepted for Base UI compatibility. Ignored here because rendering is
-   * handled through `render`/`asChild`.
-   */
-  nativeButton?: boolean
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  (
-    {
-      className,
-      variant,
-      size,
-      asChild = false,
-      render,
-      nativeButton,
-      ...props
-    },
-    ref
-  ) => {
-    // Accepted for Base UI compatibility; rendering is handled by
-    // `render`/`asChild`, so the value itself is intentionally unused.
-    void nativeButton;
-
+  ({ className, variant, size, asChild = false, ...props }, ref) => {
     const classes = cn(buttonVariants({ variant, size, className }))
-
-    if (render) {
-      return (
-        <Slot className={classes} ref={ref} {...props}>
-          {render}
-        </Slot>
-      )
-    }
-
     const Comp = asChild ? Slot : "button"
     return (
       <Comp
@@ -92,4 +58,4 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 )
 Button.displayName = "Button"
 
-export { Button, buttonVariants }
+export { Button }

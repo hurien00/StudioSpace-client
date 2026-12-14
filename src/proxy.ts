@@ -2,8 +2,10 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 export function proxy(request: NextRequest) {
-  // Auth session is mirrored into a cookie by the client (see src/lib/auth-session.ts)
-  const token = request.cookies.get("authToken")?.value;
+  // The Better Auth session mirrors into `authToken` (see src/lib/auth-session.ts)
+  // and the HTTPOnly JWT issued for the Express API is `studio_token`.
+  const sessionCookie = request.cookies.get("authToken")?.value;
+  const jwtCookie = request.cookies.get("studio_token")?.value;
   const { pathname } = request.nextUrl;
 
   // Define all private routes
@@ -12,6 +14,8 @@ export function proxy(request: NextRequest) {
     "/my-listings",
     "/my-bookings",
     "/studios/edit",
+    "/dashboard",
+    "/profile",
   ];
 
   const isPrivateRoute = privateRoutes.some((route) =>
@@ -19,7 +23,7 @@ export function proxy(request: NextRequest) {
   );
 
   // Redirect to login if accessing a private route without authentication
-  if (isPrivateRoute && !token) {
+  if (isPrivateRoute && !sessionCookie && !jwtCookie) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set(
       "callbackUrl",
@@ -37,5 +41,7 @@ export const config = {
     "/my-listings/:path*",
     "/my-bookings/:path*",
     "/studios/edit/:path*",
+    "/dashboard/:path*",
+    "/profile/:path*",
   ],
 };

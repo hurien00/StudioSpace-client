@@ -9,13 +9,6 @@ import { clearSession, ensureAuthToken, saveUser } from "@/lib/auth-session";
 const MAX_ATTEMPTS = 10;
 const RETRY_DELAY_MS = 300;
 
-/**
- * Landing page for the Google OAuth redirect.
- *
- * Better Auth has already created the session by the time the browser gets
- * here. This page mirrors the email/password flow: persist the local user,
- * exchange the session for the JWT used by the Express API, then redirect.
- */
 export default function AuthCallbackClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -40,8 +33,6 @@ export default function AuthCallbackClient() {
           ? rawRedirect
           : "/";
 
-      // The session cookie can take a moment to become readable after the
-      // provider redirect, so poll briefly before declaring failure.
       let user: {
         name?: string | null;
         email?: string | null;

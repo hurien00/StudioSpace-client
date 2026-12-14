@@ -23,23 +23,67 @@ export default function FeaturedStudios() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`${API_BASE_URL}/api/studios/featured`)
-      .then((res) => res.json())
+    fetch(`${API_BASE_URL}/studios/featured`)
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to fetch featured studios");
+        return res.json();
+      })
       .then((data) => {
-        setStudios(data);
+        setStudios(Array.isArray(data) ? data.slice(0, 6) : []);
         setLoading(false);
       })
       .catch((err) => {
         console.error("Error fetching featured studios:", err);
+        setStudios([]);
         setLoading(false);
       });
   }, []);
 
   if (loading) {
     return (
-      <div className="w-full max-w-7xl mx-auto px-4 py-12 text-center">
-        <p className="text-muted-foreground animate-pulse">Loading featured studios...</p>
-      </div>
+      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="mb-8 space-y-2">
+          <div className="h-8 w-56 rounded-lg bg-muted animate-pulse" />
+          <div className="h-4 w-80 max-w-full rounded bg-muted animate-pulse" />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[1, 2, 3, 4, 5, 6].map((item) => (
+            <div
+              key={item}
+              className="bg-card rounded-2xl overflow-hidden border border-border"
+            >
+              <div className="h-56 w-full bg-muted animate-pulse" />
+              <div className="p-5 space-y-3">
+                <div className="h-4 w-3/4 rounded bg-muted animate-pulse" />
+                <div className="h-3 w-1/2 rounded bg-muted animate-pulse" />
+                <div className="h-8 w-full rounded-full bg-muted animate-pulse" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  if (studios.length === 0) {
+    return (
+      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="text-center py-16 bg-card border border-border rounded-3xl">
+          <h2 className="text-2xl font-bold text-foreground">
+            New studios are warming up the lights
+          </h2>
+          <p className="text-sm text-muted-foreground mt-2">
+            No featured spaces are published yet. Be the first host on
+            StudioSpace.
+          </p>
+          <Link
+            href="/add-studio"
+            className="inline-flex mt-6 px-6 py-3 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition"
+          >
+            List your studio
+          </Link>
+        </div>
+      </section>
     );
   }
 

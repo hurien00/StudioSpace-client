@@ -64,7 +64,7 @@ export default function StudioDetailClient({ studioId }: { studioId: string }) {
   useEffect(() => {
     let isMounted = true;
 
-    fetch(`${API_BASE_URL}/api/studios/${studioId}`, {
+    fetch(`${API_BASE_URL}/studios/${studioId}`, {
       cache: "no-store",
     })
       .then((res) => {
@@ -158,7 +158,7 @@ export default function StudioDetailClient({ studioId }: { studioId: string }) {
     };
 
     try {
-      const res = await authFetch(`${API_BASE_URL}/api/bookings`, {
+      const res = await authFetch(`${API_BASE_URL}/bookings`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

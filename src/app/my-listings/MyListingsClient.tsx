@@ -59,7 +59,7 @@ export default function MyListingsClient() {
       setLoading(true);
       try {
         const res = await authFetch(
-          `${API_BASE_URL}/api/studios/my-listings?email=${encodeURIComponent(userEmail)}`
+          `${API_BASE_URL}/studios/my-listings?email=${encodeURIComponent(userEmail)}`
         );
 
         if (res.status === 401) {
@@ -96,7 +96,7 @@ export default function MyListingsClient() {
     if (!studioToDelete) return;
     setIsDeleting(true);
 
-    authFetch(`${API_BASE_URL}/api/studios/${studioToDelete}`, {
+    authFetch(`${API_BASE_URL}/studios/${studioToDelete}`, {
       method: "DELETE",
     })
       .then((res) => {

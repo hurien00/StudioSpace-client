@@ -11,10 +11,6 @@ export const AUTH_CHANGE_EVENT = "auth-change";
 
 let memoryToken: string | null = null;
 
-export function getAuthToken(): string | null {
-  return memoryToken;
-}
-
 // Keep the cookie alive for 7 days
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
 

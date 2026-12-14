@@ -40,8 +40,6 @@ export default function SignUpPage() {
     try {
       setLoading(true);
 
-      // Register through Better Auth so the account lands in the same
-      // `user`/`account` collections the login page reads from.
       const { data, error } = await authClient.signUp.email({
         name,
         email,
@@ -61,9 +59,6 @@ export default function SignUpPage() {
         image: authUser?.image ?? photoURL,
       });
 
-      // Rubric flow: after a successful registration send the user to Login
-      // rather than straight into the dashboard. Clear the session Better Auth
-      // created so the login page does not immediately redirect away.
       toast.success("Account created successfully! Please sign in.");
       clearSession();
       void authClient.signOut().catch(() => undefined);

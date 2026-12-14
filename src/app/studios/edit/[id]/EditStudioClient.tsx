@@ -3,59 +3,102 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Save } from "lucide-react";
+import { ArrowLeft, Save, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import ImageUploadField from "@/components/studios/image-upload-field";
 import { authFetch } from "@/lib/auth-session";
+import { useAuthUser } from "@/hooks/use-auth-user";
 import { API_BASE_URL } from "@/lib/api";
+
+const CATEGORIES = [
+  "Photo Studio",
+  "Film Stage",
+  "Podcast Lounge",
+  "Music Suite",
+  "Workshop",
+];
+
+interface StudioFormState {
+  title: string;
+  category: string;
+  hourlyRate: string;
+  securityDeposit: string;
+  maxCapacity: string;
+  location: string;
+  image: string;
+  overview: string;
+  amenities: string;
+  userName: string;
+  userEmail: string;
+}
+
+const emptyForm: StudioFormState = {
+  title: "",
+  category: "Photo Studio",
+  hourlyRate: "",
+  securityDeposit: "",
+  maxCapacity: "",
+  location: "",
+  image: "",
+  overview: "",
+  amenities: "",
+  userName: "",
+  userEmail: "",
+};
 
 export default function EditStudioClient({ studioId }: { studioId: string }) {
   const router = useRouter();
+  const user = useAuthUser();
   const [loading, setLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const [formData, setFormData] = useState({
-    title: "",
-    category: "",
-    hourlyRate: "",
-    maxCapacity: "",
-    location: "",
-    image: "",
-    overview: "",
-    userName: "",
-    userEmail: "",
-  });
+  const [formData, setFormData] = useState<StudioFormState>(emptyForm);
 
   useEffect(() => {
     if (!studioId) return;
 
-    fetch(`${API_BASE_URL}/api/studios/${studioId}`)
+    let cancelled = false;
+
+    fetch(`${API_BASE_URL}/studios/${studioId}`, { cache: "no-store" })
       .then((res) => {
         if (!res.ok) throw new Error("Failed to fetch studio data");
         return res.json();
       })
       .then((data) => {
+        if (cancelled) return;
+
         setFormData({
           title: data.title || "",
-          category: data.category || "",
-          hourlyRate: data.hourlyRate || data.price || "",
-          maxCapacity: data.maxCapacity || data.capacity || 1,
+          category: data.category || "Photo Studio",
+          hourlyRate: String(data.hourlyRate || data.price || ""),
+          securityDeposit: String(data.securityDeposit || ""),
+          maxCapacity: String(data.maxCapacity || data.capacity || 1),
           location: data.location || "",
-          image: data.image || "",
+          image: data.image || data.images?.[0] || "",
           overview: data.overview || data.description || "",
-          userName: data.userName || "Hurien Jannat",
-          userEmail: data.userEmail || "hurienj51@gmail.com",
+          amenities: Array.isArray(data.amenities)
+            ? data.amenities.join(", ")
+            : "",
+          userName: data.userName || data.ownerName || "Studio owner",
+          userEmail: data.userEmail || data.ownerEmail || "",
         });
         setLoading(false);
       })
       .catch((err) => {
         console.error("Error fetching studio for edit:", err);
+        toast.error("Could not load this studio listing.");
         setLoading(false);
       });
+
+    return () => {
+      cancelled = true;
+    };
   }, [studioId]);
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
   ) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
@@ -64,32 +107,59 @@ export default function EditStudioClient({ studioId }: { studioId: string }) {
     e.preventDefault();
     setIsSubmitting(true);
 
-    authFetch(`${API_BASE_URL}/api/studios/${studioId}`, {
+    const payload = {
+      ...formData,
+      hourlyRate: Number(formData.hourlyRate),
+      securityDeposit: Number(formData.securityDeposit || 0),
+      maxCapacity: Number(formData.maxCapacity || 1),
+      amenities: formData.amenities
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean),
+    };
+
+    authFetch(`${API_BASE_URL}/studios/${studioId}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(formData),
+      body: JSON.stringify(payload),
     })
-      .then((res) => {
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+
         if (res.status === 401) {
           router.push(
-            `/login?callbackUrl=${encodeURIComponent(`/studios/edit/${studioId}`)}`
+            `/login?callbackUrl=${encodeURIComponent(
+              `/studios/edit/${studioId}`
+            )}`
           );
           throw new Error("401 Unauthorized");
         }
-        if (!res.ok) throw new Error("Failed to update studio");
-        return res.json();
+
+        if (res.status === 403) {
+          throw new Error("You can only update your own studio listings.");
+        }
+
+        if (!res.ok) {
+          throw new Error(data.message || "Failed to update studio");
+        }
+
+        return data;
       })
       .then(() => {
         toast.success("Studio updated successfully!");
         setTimeout(() => {
           router.push("/my-listings");
-        }, 1500);
+        }, 1200);
       })
       .catch((err) => {
         console.error("Update error:", err);
-        toast.error("Failed to update studio. Please try again.");
+        toast.error(
+          err instanceof Error
+            ? err.message
+            : "Failed to update studio. Please try again."
+        );
         setIsSubmitting(false);
       });
   };
@@ -117,7 +187,7 @@ export default function EditStudioClient({ studioId }: { studioId: string }) {
           Update Studio Space
         </h1>
         <p className="text-xs text-muted-foreground">
-          Modify your space details and update them in MongoDB.
+          Modify your space details and save them to MongoDB.
         </p>
       </div>
 
@@ -143,18 +213,23 @@ export default function EditStudioClient({ studioId }: { studioId: string }) {
             <label className="block text-xs font-bold text-foreground mb-2">
               Category
             </label>
-            <input
-              type="text"
+            <select
               name="category"
               required
               value={formData.category}
               onChange={handleChange}
               className="w-full px-4 py-3 rounded-2xl bg-background border border-border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary"
-            />
+            >
+              {CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           <div>
             <label className="block text-xs font-bold text-foreground mb-2">
               Hourly Rate ($)
@@ -162,8 +237,22 @@ export default function EditStudioClient({ studioId }: { studioId: string }) {
             <input
               type="number"
               name="hourlyRate"
+              min="1"
               required
               value={formData.hourlyRate}
+              onChange={handleChange}
+              className="w-full px-4 py-3 rounded-2xl bg-background border border-border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-foreground mb-2">
+              Security Deposit ($)
+            </label>
+            <input
+              type="number"
+              name="securityDeposit"
+              min="0"
+              value={formData.securityDeposit}
               onChange={handleChange}
               className="w-full px-4 py-3 rounded-2xl bg-background border border-border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary"
             />
@@ -175,6 +264,7 @@ export default function EditStudioClient({ studioId }: { studioId: string }) {
             <input
               type="number"
               name="maxCapacity"
+              min="1"
               value={formData.maxCapacity}
               onChange={handleChange}
               className="w-full px-4 py-3 rounded-2xl bg-background border border-border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary"
@@ -196,16 +286,21 @@ export default function EditStudioClient({ studioId }: { studioId: string }) {
           />
         </div>
 
+        <ImageUploadField
+          value={formData.image}
+          onChange={(value) => setFormData((prev) => ({ ...prev, image: value }))}
+        />
+
         <div>
           <label className="block text-xs font-bold text-foreground mb-2">
-            Image URL
+            Amenities (comma separated)
           </label>
           <input
-            type="url"
-            name="image"
-            required
-            value={formData.image}
+            type="text"
+            name="amenities"
+            value={formData.amenities}
             onChange={handleChange}
+            placeholder="Wi-Fi, 4K Lighting, Makeup Room"
             className="w-full px-4 py-3 rounded-2xl bg-background border border-border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
@@ -224,15 +319,21 @@ export default function EditStudioClient({ studioId }: { studioId: string }) {
         </div>
 
         <div className="p-4 rounded-2xl bg-muted/50 border border-border space-y-2">
-          <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-            Host Information (Read-Only)
+          <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5" /> Host Information (Read-Only)
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-medium">
             <div>
-              Name: <span className="font-bold text-foreground">{formData.userName}</span>
+              Name:{" "}
+              <span className="font-bold text-foreground">
+                {formData.userName || user?.name || "Studio owner"}
+              </span>
             </div>
             <div>
-              Email: <span className="font-bold text-foreground">{formData.userEmail}</span>
+              Email:{" "}
+              <span className="font-bold text-foreground">
+                {formData.userEmail || user?.email || "Not available"}
+              </span>
             </div>
           </div>
         </div>

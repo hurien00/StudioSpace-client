@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import MyListingsClient from "./MyListingsClient";
+import PrivateRoute from "@/components/PrivateRoute";
 
 export default function MyListingsPage() {
   return (
@@ -12,7 +13,9 @@ export default function MyListingsPage() {
         </div>
       }
     >
-      <MyListingsClient />
+      <PrivateRoute>
+        <MyListingsClient />
+      </PrivateRoute>
     </Suspense>
   );
 }

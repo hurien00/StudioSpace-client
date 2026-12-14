@@ -6,11 +6,7 @@ import { Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
 interface GoogleAuthButtonProps {
-  /**
-   * Where Better Auth should send the user after Google redirects back.
-   * The default points at the local callback page, which exchanges the
-   * Better Auth session for the JWT used by the Express API.
-   */
+ 
   callbackPath?: string;
   label?: string;
 }
@@ -28,8 +24,6 @@ export default function GoogleAuthButton({
       const { error } = await authClient.signIn.social({
         provider: "google",
         callbackURL: callbackPath,
-        // Send OAuth failures (e.g. the user cancels) back through our own
-        // callback page instead of Better Auth's default error screen.
         errorCallbackURL: callbackPath,
       });
 

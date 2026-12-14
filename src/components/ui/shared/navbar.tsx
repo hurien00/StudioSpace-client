@@ -58,8 +58,6 @@ export default function Navbar({ user: propUser = null }: NavbarProps) {
       if (storedUser?.email) {
         setAuthCookie(storedUser.email);
 
-        // Re-establish the HTTPOnly JWT cookie once per page load for users
-        // who already had a Better Auth session before this was introduced.
         if (!tokenCheckedRef.current) {
           tokenCheckedRef.current = true;
           void ensureAuthToken();
@@ -81,8 +79,6 @@ export default function Navbar({ user: propUser = null }: NavbarProps) {
   }, [pathname, propUser]);
 
   const handleLogout = async () => {
-    // Clear the local session immediately, then invalidate the Better Auth
-    // session cookie/record in the background.
     clearSession();
     setCurrentUser(null);
     setIsProfileDropdownOpen(false);

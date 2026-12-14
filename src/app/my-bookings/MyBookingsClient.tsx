@@ -54,7 +54,7 @@ export default function MyBookingsClient() {
     const fetchBookings = async () => {
       setLoading(true);
       try {
-        const res = await authFetch(`${API_BASE_URL}/api/bookings`, {
+        const res = await authFetch(`${API_BASE_URL}/bookings`, {
           method: "GET",
         });
 
@@ -80,7 +80,7 @@ export default function MyBookingsClient() {
   const handleCancelBooking = (id: string) => {
     setCancellingId(id);
 
-    authFetch(`${API_BASE_URL}/api/bookings/${id}/cancel`, {
+    authFetch(`${API_BASE_URL}/bookings/${id}/cancel`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
@@ -222,7 +222,7 @@ export default function MyBookingsClient() {
                 <span className="text-[11px] text-muted-foreground font-medium">
                   ID: {booking._id.slice(-6)}
                 </span>
-                {booking.status === "Pending" || booking.status === "Confirmed" ? (
+                {booking.status === "Pending" ? (
                   <Button 
                     variant="outline" 
                     size="sm" 
@@ -235,7 +235,11 @@ export default function MyBookingsClient() {
                   </Button>
                 ) : (
                   <span className="text-xs font-bold text-muted-foreground italic">
-                    {booking.status === "Cancelled" ? "Cancelled" : "Completed"}
+                    {booking.status === "Cancelled"
+                      ? "Cancelled"
+                      : booking.status === "Confirmed"
+                        ? "Confirmed by host"
+                        : "Completed"}
                   </span>
                 )}
               </div>

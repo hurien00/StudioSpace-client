@@ -104,8 +104,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const resolvedTheme: ResolvedTheme =
     theme === "system" ? systemTheme : theme;
 
-  // Sync the document with the resolved theme. The blocking script in the root
-  // layout already did this before paint, so this only matters after toggles.
   useEffect(() => {
     applyTheme(resolvedTheme);
   }, [resolvedTheme]);

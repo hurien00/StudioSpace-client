@@ -32,9 +32,6 @@ export default function LoginPageClient() {
 
     let cancelled = false;
 
-    // Refresh the HTTPOnly JWT cookie before entering a private page. If the
-    // Better Auth session has expired, clear the stale local session instead
-    // of sending the user into pages whose API calls would return 401.
     void ensureAuthToken().then((ok) => {
       if (cancelled) return;
 

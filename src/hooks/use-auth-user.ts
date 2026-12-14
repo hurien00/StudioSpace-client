@@ -20,10 +20,6 @@ function getServerSnapshot() {
   return null;
 }
 
-/**
- * Reads the user saved in localStorage as an external store, so components
- * don't need to copy it into state inside an effect.
- */
 export function useAuthUser(): AuthUser | null {
   const raw = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 

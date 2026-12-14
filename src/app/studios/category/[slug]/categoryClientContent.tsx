@@ -27,7 +27,7 @@ export default function CategoryClientContent({ slug }: { slug: string }) {
   useEffect(() => {
     let isMounted = true;
 
-    fetch(`${API_BASE_URL}/api/studios`, {
+    fetch(`${API_BASE_URL}/studios`, {
       cache: "no-store",
     })
       .then((res) => res.json())

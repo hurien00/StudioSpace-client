@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import MyBookingsClient from "./MyBookingsClient";
+import PrivateRoute from "@/components/PrivateRoute";
 
 export default function MyBookingsPage() {
   return (
@@ -12,7 +13,9 @@ export default function MyBookingsPage() {
         </div>
       }
     >
-      <MyBookingsClient />
+      <PrivateRoute>
+        <MyBookingsClient />
+      </PrivateRoute>
     </Suspense>
   );
 }
