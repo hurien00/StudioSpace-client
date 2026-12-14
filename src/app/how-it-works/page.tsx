@@ -36,7 +36,7 @@ export default function HowItWorksPage() {
     },
     {
       title: "Transparent Hourly Rates",
-      description: "Clear pricing with no hidden equipment fees. Pay strictly for the shoot hours you book with instant invoice generation.",
+      description: "Clear pricing with no hidden equipment fees. Pay strictly for the shoot hours you book.",
       icon: <CalendarCheck className="w-6 h-6 text-emerald-500" />,
     },
   ];

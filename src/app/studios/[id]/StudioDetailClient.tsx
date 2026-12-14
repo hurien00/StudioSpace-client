@@ -22,6 +22,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { authFetch } from "@/lib/auth-session";
 import { authClient } from "@/lib/auth-client";
 import { API_BASE_URL } from "@/lib/api";
+import { toggleWishlist } from "@/lib/wishlist";
 import { toast } from "sonner";
 
 interface Studio {
@@ -213,7 +214,7 @@ export default function StudioDetailClient({ studioId }: { studioId: string }) {
             variant="outline"
             size="sm"
             className="rounded-full gap-2 text-xs text-pink-500"
-            onClick={() => toast.success("Saved to your wishlist!")}
+            onClick={() => void toggleWishlist(studio._id, studio.title)}
           >
             <Heart className="w-3.5 h-3.5" /> Save
           </Button>

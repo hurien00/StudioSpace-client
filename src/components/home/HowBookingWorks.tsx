@@ -38,7 +38,7 @@ const steps: StepItem[] = [
   {
     step: "04",
     title: "Create & Produce",
-    description: "Arrive at the studio, set up your gear, and shoot your masterpiece. Download invoices instantly.",
+    description: "Arrive at the studio, set up your gear, and shoot your masterpiece with transparent hourly pricing.",
     icon: <Clapperboard className="w-6 h-6 text-emerald-500" />,
     gradient: "from-emerald-500/10 via-teal-500/5 to-transparent",
     badgeColor: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20",

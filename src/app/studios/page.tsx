@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Star, Heart, Search, MapPin } from "lucide-react";
 import { API_BASE_URL } from "@/lib/api";
-import { toast } from "sonner";
+import { toggleWishlist } from "@/lib/wishlist";
 
 interface Studio {
   _id: string;
@@ -185,7 +185,7 @@ function ExploreStudiosContent() {
 
                     <button
                       type="button"
-                      onClick={() => toast.success(`${studio.title} saved to your wishlist!`)}
+                      onClick={() => void toggleWishlist(studio._id, studio.title)}
                       aria-label={`Save ${studio.title}`}
                       className="absolute bottom-3 right-3 bg-card/90 backdrop-blur-md p-2 rounded-full shadow-sm hover:bg-card text-pink-500 transition-colors cursor-pointer"
                     >

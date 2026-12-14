@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Star, Heart } from "lucide-react";
 import { API_BASE_URL } from "@/lib/api";
-import { toast } from "sonner";
+import { toggleWishlist } from "@/lib/wishlist";
 
 interface Studio {
   _id: string;
@@ -136,7 +136,7 @@ export default function FeaturedStudios() {
                 <button
                   type="button"
                   aria-label={`Save ${studio.title}`}
-                  onClick={() => toast.success(`${studio.title} saved to your wishlist!`)}
+                  onClick={() => void toggleWishlist(studio._id, studio.title)}
                   className="absolute bottom-3 right-3 bg-background/90 hover:bg-background text-pink-500 backdrop-blur-md p-2 rounded-full shadow-sm transition-colors cursor-pointer"
                 >
                   <Heart className="w-4 h-4" />
